@@ -95,7 +95,7 @@ The list endpoint returns a page wrapper: `content`, `page`, `size`, `totalEleme
 - **Separate DTOs:** create and update are separate classes because their contracts differ: PUT clears omitted fields, and project PUT has no `ownerId`.
 - **Relationships in responses:** a project's owner is a bounded summary (`id` + `name`) and members are only counted, so JSON never nests entity graphs or recurses.
 - **Skills:** sent as names. Existing skills are matched case-insensitively and unknown names are created. Skill searches are case-insensitive and use the `Developer.skills` and `Project.techStack` relationships through JPQL with `DISTINCT`.
-- **Projects by developer:** returns projects the developer owns or is a member of. On create, the owner is also saved as a `ProjectMember` with role `OWNER`.
+- **Projects by developer:** returns projects the developer owns or is a member of. On create, the owner is also saved as a `ProjectMember` with role `ADMIN` (the Group C enum has no `OWNER`).
 - **Duplicate rules:** developer email and phone number must be unique. One owner can't have two projects with the same title (case-insensitive). Both return 409.
 - **Empty results:** list and search endpoints return `200 []`. An unknown ID returns 404.
 

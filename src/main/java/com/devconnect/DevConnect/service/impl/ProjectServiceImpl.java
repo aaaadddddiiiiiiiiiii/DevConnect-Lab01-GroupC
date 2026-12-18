@@ -88,11 +88,11 @@ public class ProjectServiceImpl implements ProjectService {
         project.setTechStack(skillResolver.resolve(request.getSkills()));
         project.setProjectOwner(owner);
 
-        // The owner is also recorded as a member with role OWNER (saved via cascade).
+        // The owner is also recorded as a member with role ADMIN (saved via cascade; Group C has no OWNER role).
         ProjectMember ownerMembership = new ProjectMember();
         ownerMembership.setDeveloper(owner);
         ownerMembership.setProject(project);
-        ownerMembership.setRole(ProjectMemberRole.OWNER);
+        ownerMembership.setRole(ProjectMemberRole.ADMIN);
         List<ProjectMember> members = new ArrayList<>();
         members.add(ownerMembership);
         project.setMembers(members);

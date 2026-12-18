@@ -54,7 +54,9 @@ public class Project {
     private String gitHubUrl;
 
     @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "project_members")
+    // Renamed from "project_members": that table name is already used by the
+    // ProjectMember entity, and the clash breaks schema generation on startup.
+    @CollectionTable(name = "project_member_ids")
     private List<Long> memberIds;
 
     @PrePersist

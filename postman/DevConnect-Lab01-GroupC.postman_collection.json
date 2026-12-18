@@ -1,0 +1,191 @@
+{
+  "info": {
+    "name": "DevConnect Lab 01 - Group C",
+    "description": "Run in order. developerId / projectId are saved automatically by the create requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "developerId", "value": "1" },
+    { "key": "projectId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Developers",
+      "item": [
+        {
+          "name": "01 Create developer (201)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('developerId', pm.response.json().developerId);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/developers",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test Developer\",\n  \"email\": \"test.dev@example.com\",\n  \"phoneNumber\": \"+91-9876543210\",\n  \"bio\": \"Backend developer learning Spring Boot\",\n  \"city\": \"Bengaluru\",\n  \"yearsOfExperience\": 1,\n  \"githubUrl\": \"https://github.com/example\",\n  \"linkedInUrl\": \"https://linkedin.com/in/example\",\n  \"skills\": [\"Java\", \"Spring Boot\", \"PostgreSQL\"]\n}" }
+          }
+        },
+        {
+          "name": "02 Create duplicate email (409)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('409 Conflict', () => pm.response.to.have.status(409));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/developers",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Someone Else\",\n  \"email\": \"test.dev@example.com\",\n  \"phoneNumber\": \"+91-9000000001\",\n  \"bio\": \"Duplicate email test\",\n  \"yearsOfExperience\": 2\n}" }
+          }
+        },
+        {
+          "name": "03 Get developer by id (200)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/developers/{{developerId}}" }
+        },
+        {
+          "name": "04 List developers (200)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/developers?page=0&size=20&sort=name&order=asc" }
+        },
+        {
+          "name": "05 Full update developer - PUT (200)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('city cleared because omitted', () => pm.expect(pm.response.json().city).to.eql(null));"
+          ] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/developers/{{developerId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test Dev\",\n  \"email\": \"test.dev@example.com\",\n  \"phoneNumber\": \"+91-9876543210\",\n  \"bio\": \"Full-stack developer\",\n  \"yearsOfExperience\": 2,\n  \"skills\": [\"Java\", \"React\"]\n}" }
+          }
+        },
+        {
+          "name": "06 Partial update developer - PATCH (200)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('city changed', () => pm.expect(pm.response.json().city).to.eql('Pune'));",
+            "pm.test('name untouched', () => pm.expect(pm.response.json().developerName).to.eql('Test Dev'));"
+          ] } }],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/developers/{{developerId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"city\": \"Pune\"\n}" }
+          }
+        },
+        {
+          "name": "07a Search developers - matching skill",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('non-empty', () => pm.expect(pm.response.json().length).to.be.above(0));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/developers/search?skill=java" }
+        },
+        {
+          "name": "07b Search developers - non-matching skill",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('empty list', () => pm.expect(pm.response.json()).to.eql([]));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/developers/search?skill=cobol" }
+        },
+        {
+          "name": "08 Get unknown developer (404)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('404', () => pm.response.to.have.status(404));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/developers/99999" }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "09 Create project (201)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('projectId', pm.response.json().projectId);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/projects",
+            "body": { "mode": "raw", "raw": "{\n  \"projectTitle\": \"DevConnect Mobile\",\n  \"projectDescription\": \"Mobile client for DevConnect\",\n  \"ownerId\": {{developerId}},\n  \"githubUrl\": \"https://github.com/example/devconnect-mobile\",\n  \"skills\": [\"Java\", \"Kotlin\"]\n}" }
+          }
+        },
+        {
+          "name": "10 Create duplicate title for same owner (409)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('409', () => pm.response.to.have.status(409));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/projects",
+            "body": { "mode": "raw", "raw": "{\n  \"projectTitle\": \"devconnect mobile\",\n  \"projectDescription\": \"Same title, different case\",\n  \"ownerId\": {{developerId}}\n}" }
+          }
+        },
+        {
+          "name": "11 Create project with unknown owner (404)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('404', () => pm.response.to.have.status(404));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/projects",
+            "body": { "mode": "raw", "raw": "{\n  \"projectTitle\": \"Ghost\",\n  \"projectDescription\": \"Owner does not exist\",\n  \"ownerId\": 99999\n}" }
+          }
+        },
+        {
+          "name": "12a Get project by id (200)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects/{{projectId}}" }
+        },
+        {
+          "name": "12b List projects (200)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects" }
+        },
+        {
+          "name": "13a Full update project - PUT (200)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/projects/{{projectId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"projectTitle\": \"DevConnect Mobile v2\",\n  \"projectDescription\": \"Rewritten mobile client\",\n  \"githubUrl\": \"https://github.com/example/devconnect-mobile\",\n  \"skills\": [\"Kotlin\", \"Spring Boot\"]\n}" }
+          }
+        },
+        {
+          "name": "13b Partial update project - PATCH (200)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200', () => pm.response.to.have.status(200));",
+            "pm.test('githubUrl cleared', () => pm.expect(pm.response.json().githubUrl).to.eql(null));",
+            "pm.test('title untouched', () => pm.expect(pm.response.json().projectTitle).to.eql('DevConnect Mobile v2'));"
+          ] } }],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/projects/{{projectId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"githubUrl\": \"\"\n}" }
+          }
+        },
+        {
+          "name": "14a Search projects - matching skill",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('non-empty', () => pm.expect(pm.response.json().length).to.be.above(0));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects/search?skill=kotlin" }
+        },
+        {
+          "name": "14b Search projects - non-matching skill",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('empty list', () => pm.expect(pm.response.json()).to.eql([]));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects/search?skill=cobol" }
+        },
+        {
+          "name": "15a Projects by developer (200)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('non-empty', () => pm.expect(pm.response.json().length).to.be.above(0));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects/developer/{{developerId}}" }
+        },
+        {
+          "name": "15b Projects by unknown developer (404)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('404', () => pm.response.to.have.status(404));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects/developer/99999" }
+        },
+        {
+          "name": "16 Get unknown project (404)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('404', () => pm.response.to.have.status(404));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/projects/99999" }
+        }
+      ]
+    }
+  ]
+}

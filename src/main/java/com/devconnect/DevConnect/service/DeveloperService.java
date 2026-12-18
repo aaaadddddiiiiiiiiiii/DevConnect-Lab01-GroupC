@@ -3,46 +3,28 @@ package com.devconnect.DevConnect.service;
 import com.devconnect.DevConnect.dto.PageResponseDTO;
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
+import com.devconnect.DevConnect.dto.developer.PatchDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
-import com.devconnect.DevConnect.model.Developer;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 public interface DeveloperService {
 
-    /*
-    Retrieves all the developer profiles
-     */
-    PageResponseDTO<DeveloperResponseDTO> getAllDevelopers(int page,int  size,String sort,String order);
+    /** All developer profiles, paged and sorted. */
+    PageResponseDTO<DeveloperResponseDTO> getAllDevelopers(int page, int size, String sort, String order);
 
-    /*
-    Retrieves a developer profile by ID
-     */
-    Optional<DeveloperResponseDTO> getDeveloperById(Long id);
+    /** One developer; throws ResourceNotFoundException (404) if the id is unknown. */
+    DeveloperResponseDTO getDeveloperById(Long id);
 
-    /*
-    Search developers by skill(Case-Sensitive)
-     */
-    List<Developer> getDeveloperBySkill(String skill);
+    /** Developers having the skill (case-insensitive); empty list if none match. */
+    List<DeveloperResponseDTO> getDevelopersBySkill(String skill);
 
-    /*
-    Create a new Developer Profile
-     */
-    DeveloperResponseDTO createDeveloper(CreateDeveloperRequest createDeveloperRequest);
+    /** Creates a profile; throws DuplicateResourceException (409) on a used email / phone. */
+    DeveloperResponseDTO createDeveloper(CreateDeveloperRequest request);
 
-    /*
-    Update the complete Developer Profile
-     */
-    public DeveloperResponseDTO replaceDeveloper(Long id
-            , UpdateDeveloperRequestDTO request);
+    /** Full update (PUT): omitted optional fields are cleared. */
+    DeveloperResponseDTO replaceDeveloper(Long id, UpdateDeveloperRequestDTO request);
 
-    /*
-    Partially update a developer profile
-     */
-    Developer updateDeveloper(Long id, Map<String, Object> updates);
-
-
-
+    /** Partial update (PATCH): omitted / null fields stay unchanged. */
+    DeveloperResponseDTO updateDeveloper(Long id, PatchDeveloperRequestDTO request);
 }
